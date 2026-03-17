@@ -338,7 +338,7 @@ def write_console_monitor(traffic_df):
         .format("console")
         .option("truncate", "false")
         .option("numRows", "10")
-        .trigger(processingTime="30 seconds")
+        .trigger(processingTime="60 seconds")
         .start()
     )
 

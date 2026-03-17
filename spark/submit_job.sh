@@ -11,6 +11,6 @@ MSYS_NO_PATHCONV=1 docker exec spark-master /opt/spark/bin/spark-submit \
   --conf "spark.executorEnv.POSTGRES_PASSWORD=traffic_pass" \
   --conf "spark.executorEnv.SPARK_MASTER=spark://spark-master:7077" \
   --conf "spark.executorEnv.PYTHONPATH=/opt/spark/python" \
-  --driver-memory 1g \
-  --executor-memory 1g \
+  --driver-memory 1500m \
+  --executor-memory 1500m \
   /opt/spark-apps/streaming_job.py

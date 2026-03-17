@@ -3,30 +3,25 @@
 A production-grade data engineering pipeline that ingests, processes, and analyzes real-time traffic data across Bangalore's major road corridors including the Outer Ring Road, Hosur Road, Whitefield, and MG Road.
 
 ## Architecture
+![BengaluruFlow Architecture](docs/bengaluruflow_architecture.svg)
 
-```
-TomTom Traffic API ──────────────────────────────┐
-Open-Meteo Weather API ──────────────────────────┤
-IoT Sensor Simulator ────────────────────────────┤
-                                                  ↓
-                                     Python Kafka Producers
-                                                  ↓
-                              Apache Kafka (3 topics)
-                         bangalore-traffic-flow
-                         bangalore-sensor-events
-                         bangalore-weather
-                                                  ↓
-                         Spark Structured Streaming
-                    (windowed aggregations · congestion scoring
-                     anomaly detection · late-data watermarking)
-                                                  ↓
-                    PostgreSQL + TimescaleDB (hypertables)
-                                                  ↓
-                    Apache Airflow (batch orchestration)
-               hourly ETL · daily archive · weekly reports
-                                                  ↓
-                         Grafana Live Dashboard
-```
+## Dashboard
+
+![BengaluruFlow Live Dashboard](docs/dashboard.png)
+
+> Real-time traffic dashboard built with Grafana, auto-refreshing every 30 seconds.
+> Timezone: Asia/Kolkata (IST)
+
+| Panel | Description |
+|-------|-------------|
+| Live Traffic Events | Speed per segment over last 30 min |
+| Current Congestion Level | Green→red bar gauge per segment |
+| Corridor Avg Speed | Speedometer showing latest 5-min window |
+| Jam Factor Heatmap | Congestion trend per corridor over 2 hours |
+| Total Events Ingested | Running count of all traffic events |
+| Active Incidents | Unresolved anomalies in the last hour |
+| Current Weather | Live Bangalore temperature from Open-Meteo |
+| Fastest Corridor | Highest avg speed from latest window |
 
 ## Tech Stack
 

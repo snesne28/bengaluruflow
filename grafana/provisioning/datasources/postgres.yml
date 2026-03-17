@@ -3,6 +3,7 @@ apiVersion: 1
 datasources:
   - name: TrafficDB
     type: postgres
+    uid: P3BCAAE6A11CF174F
     url: postgres:5432
     database: traffic_db
     user: traffic_user
