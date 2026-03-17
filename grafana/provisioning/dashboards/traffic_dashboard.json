@@ -1,0 +1,501 @@
+{
+    "annotations": {
+        "list": []
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": null,
+    "links": [],
+    "panels": [
+        {
+            "id": 1,
+            "title": "Live Traffic Events (last 30 min)",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 0
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "P3BCAAE6A11CF174F"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 10
+                    },
+                    "unit": "velocitykmh"
+                },
+                "overrides": []
+            },
+            "options": {
+                "legend": {
+                    "calcs": [
+                        "mean",
+                        "min",
+                        "max"
+                    ],
+                    "displayMode": "table",
+                    "placement": "bottom"
+                },
+                "tooltip": {
+                    "mode": "multi"
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "P3BCAAE6A11CF174F"
+                    },
+                    "editorMode": "code",
+                    "format": "time_series",
+                    "rawSql": "SELECT\n  event_time AS time,\n  segment_id AS metric,\n  current_speed AS value\nFROM traffic_events\nWHERE\n  event_time >= NOW() - INTERVAL '30 minutes'\nORDER BY event_time ASC",
+                    "refId": "A",
+                    "sql": {
+                        "columns": [],
+                        "groupBy": [],
+                        "limit": 50
+                    }
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "title": "Current Congestion Level per Segment",
+            "type": "bargauge",
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 8
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "P3BCAAE6A11CF174F"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 20
+                            },
+                            {
+                                "color": "orange",
+                                "value": 10
+                            },
+                            {
+                                "color": "red",
+                                "value": 5
+                            }
+                        ]
+                    },
+                    "unit": "velocitykmh",
+                    "min": 0,
+                    "max": 80
+                },
+                "overrides": []
+            },
+            "options": {
+                "displayMode": "gradient",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "showUnfilled": true
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "P3BCAAE6A11CF174F"
+                    },
+                    "editorMode": "code",
+                    "format": "table",
+                    "rawSql": "SELECT\n  segment_id,\n  current_speed\nFROM traffic_events\nWHERE event_time = (\n  SELECT MAX(event_time) FROM traffic_events t2\n  WHERE t2.segment_id = traffic_events.segment_id\n)\nORDER BY current_speed ASC",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "title": "Corridor Avg Speed (last 5-min window)",
+            "type": "gauge",
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 8
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "P3BCAAE6A11CF174F"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "orange",
+                                "value": 15
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 25
+                            },
+                            {
+                                "color": "green",
+                                "value": 40
+                            }
+                        ]
+                    },
+                    "unit": "velocitykmh",
+                    "min": 0,
+                    "max": 80
+                },
+                "overrides": []
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "P3BCAAE6A11CF174F"
+                    },
+                    "editorMode": "code",
+                    "format": "table",
+                    "rawSql": "SELECT\n  corridor,\n  avg_speed\nFROM corridor_metrics\nWHERE window_start = (\n  SELECT MAX(window_start) FROM corridor_metrics\n)\nORDER BY avg_speed ASC",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "title": "Jam Factor Heatmap by Corridor (last 2 hours)",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 16
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "P3BCAAE6A11CF174F"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "palette-classic"
+                    },
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 20
+                    },
+                    "unit": "none",
+                    "min": 0,
+                    "max": 10
+                },
+                "overrides": []
+            },
+            "options": {
+                "legend": {
+                    "calcs": [
+                        "mean",
+                        "max"
+                    ],
+                    "displayMode": "table",
+                    "placement": "bottom"
+                },
+                "tooltip": {
+                    "mode": "multi"
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "P3BCAAE6A11CF174F"
+                    },
+                    "editorMode": "code",
+                    "format": "time_series",
+                    "rawSql": "SELECT\n  window_start AS time,\n  corridor AS metric,\n  avg_jam_factor AS value\nFROM corridor_metrics\nWHERE window_start >= NOW() - INTERVAL '2 hours'\nORDER BY window_start ASC",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "title": "Total Events Ingested",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 0,
+                "y": 24
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "P3BCAAE6A11CF174F"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "graphMode": "area"
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "P3BCAAE6A11CF174F"
+                    },
+                    "editorMode": "code",
+                    "format": "table",
+                    "rawSql": "SELECT COUNT(*) as value FROM traffic_events",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "title": "Active Incidents",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 6,
+                "y": 24
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "P3BCAAE6A11CF174F"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "red",
+                                "value": 1
+                            }
+                        ]
+                    },
+                    "unit": "short"
+                },
+                "overrides": []
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "graphMode": "none"
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "P3BCAAE6A11CF174F"
+                    },
+                    "editorMode": "code",
+                    "format": "table",
+                    "rawSql": "SELECT COUNT(*) as value FROM incidents WHERE detected_at > NOW() - INTERVAL '1 hour' AND resolved_at IS NULL",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "title": "Current Weather — Bangalore",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 12,
+                "y": 24
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "${DS_TRAFFICDB}"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "unit": "celsius"
+                },
+                "overrides": []
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "graphMode": "none"
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "${DS_TRAFFICDB}"
+                    },
+                    "editorMode": "code",
+                    "format": "table",
+                    "rawSql": "SELECT temperature_c as value FROM weather_events ORDER BY event_time DESC LIMIT 1",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "title": "Fastest Corridor Right Now",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 6,
+                "x": 18,
+                "y": 24
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "${DS_TRAFFICDB}"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            }
+                        ]
+                    },
+                    "unit": "velocitykmh"
+                },
+                "overrides": []
+            },
+            "options": {
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "graphMode": "none"
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "P3BCAAE6A11CF174F"
+                    },
+                    "editorMode": "code",
+                    "format": "table",
+                    "rawSql": "SELECT avg_speed as value FROM corridor_metrics WHERE window_start = (SELECT MAX(window_start) FROM corridor_metrics) ORDER BY avg_speed DESC LIMIT 1",
+                    "refId": "A"
+                }
+            ]
+        }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 38,
+    "tags": [
+        "traffic",
+        "bangalore",
+        "realtime"
+    ],
+    "templating": {
+        "list": [
+            {
+                "hide": 2,
+                "name": "DS_TRAFFICDB",
+                "query": "postgres",
+                "type": "datasource"
+            }
+        ]
+    },
+    "time": {
+        "from": "now-1h",
+        "to": "now"
+    },
+    "timepicker": {},
+    "timezone": "Asia/Kolkata",
+    "title": "BengaluruFlow — Live Traffic Dashboard",
+    "uid": "bengaluru-traffic",
+    "version": 1
+}

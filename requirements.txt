@@ -1,0 +1,33 @@
+# Kafka
+confluent-kafka==2.3.0
+
+# Spark
+pyspark==3.5.0
+
+# Airflow (core + providers)
+apache-airflow==2.8.0
+apache-airflow-providers-postgres==5.7.1
+apache-airflow-providers-amazon==8.14.0
+apache-airflow-providers-apache-spark==4.3.0
+
+# Database
+psycopg2-binary==2.9.9
+sqlalchemy==1.4.51
+
+# HTTP / API
+requests==2.31.0
+urllib3==2.1.0
+
+# Config
+python-dotenv==1.0.0
+
+# Data
+pandas==2.1.4
+pyarrow==14.0.2
+
+# AWS
+boto3==1.34.0
+
+# Utilities
+tenacity==8.2.3
+loguru==0.7.2
