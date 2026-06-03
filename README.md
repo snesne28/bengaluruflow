@@ -38,12 +38,12 @@ A production-grade data engineering pipeline that ingests, processes, and analyz
 
 | Service | Port | URL |
 |---------|------|-----|
-| Kafka broker | 29092 | localhost:29092 |
+| Kafka broker | 29092 | http://localhost:29092 |
 | Kafka UI | 8090 | http://localhost:8090 |
 | Spark Master UI | 8080 | http://localhost:8080 |
 | Spark Worker UI | 8081 | http://localhost:8081 |
 | Airflow UI | 8082 | http://localhost:8082 |
-| PostgreSQL | 5432 | localhost:5432 |
+| PostgreSQL | 5432 | http://localhost:5432 |
 | Grafana | 3000 | http://localhost:3000 |
 
 ## Prerequisites
